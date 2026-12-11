@@ -1,0 +1,12 @@
+.idea
+.settings
+.buildpath
+.project
+notVCS
+/**/._*
+/**/.DS_Store
+/**/[Tt]humbs.db
+/**/.sass-cache/*
+/**/html/cookie.txt
+/**/scss_cache/
+/**/*~
