@@ -2,11 +2,7 @@
 
 A front-end-only score tracker for any game, built for phones and tablets. Plain HTML, CSS and JavaScript with no build step. The whole app lives in `docs/`.
 
-## Hosting on GitHub Pages
-
-1. Push this repository to GitHub.
-2. Go to **Settings → Pages**, set **Source** to *Deploy from a branch*, choose your main branch and the **/docs** folder, then save.
-3. The app is served at `https://<user>.github.io/<repo>/`. All paths are relative, so it works from a sub-path.
+**Use it here: <https://kastrack.github.io/scorekeeper/>**
 
 ## Running locally
 
@@ -31,6 +27,7 @@ Open `http://localhost:8000`. Camera scanning and the offline service worker nee
 - **Log:** newest first, with running totals. Every entry can be edited or deleted. **Undo** removes the last entry after a confirmation.
 - **Target score:** when someone reaches it, a winner prompt appears (End game / Keep playing). The target must be 1 or more; leave it empty for no target.
 - **End of game:** a final standings screen with **Copy** and **Share** buttons (final standings as plain text; Share only appears where the device supports it), plus **Rematch** (same players and settings) or **New game**. The game's scores are cleared when it ends.
+- **Links:** the setup screen has a GitHub link and a QR code button (top right). The QR code opens the published app, so others can scan it to get Scorekeeper on their own phone; the address is shown underneath, with Copy link and Share.
 - **Remembered setup:** player names, order, colours and options are saved when a game starts, so the setup screen is filled in next time, even weeks later. **Clear players** on the setup screen removes the names and keeps the options.
 - **Storage:** `localStorage` holds three things. `scorekeeper.game` is the game in progress, so a reload or a closed tab carries on where it left off; it is removed when the game ends. `scorekeeper.setup` is the remembered players and options. `scorekeeper.device` is a random id that a joining phone sends to the main phone, so a phone that reconnects replaces its old connection instead of being counted twice. It is never sent anywhere else.
 - **Offline / installable:** a PWA with a manifest and a network-first service worker, so updates show up straight away when online.

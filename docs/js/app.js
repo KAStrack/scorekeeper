@@ -3,10 +3,12 @@ import { Host, Guest, sharingSupported } from './sync.js';
 import { drawQR, scanQR, cameraSupported } from './qr.js';
 import { setKeepAwake, wakeLockSupported } from './wakelock.js';
 
-export const VERSION = '0.3.1';
+export const VERSION = '0.3.2';
 const STORE_KEY = 'scorekeeper.game';     // the game in progress (cleared when it ends)
 const SETUP_KEY = 'scorekeeper.setup';    // players and options, kept between games
 const DEVICE_KEY = 'scorekeeper.device';  // random id, so the main phone can tell when a phone reconnects
+const APP_URL = 'https://kastrack.github.io/scorekeeper/';
+const SOURCE_URL = 'https://github.com/KAStrack/scorekeeper';
 
 const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
@@ -73,6 +75,9 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M6.5 6.5h.01M17.5 6.5h.01M6.5 17.5h.01M14 14h3M21 14v3M14 17.5V21M17.5 17.5h.01M17.5 21H21"/>',
+  // GitHub mark, from Octicons (MIT, GitHub Inc.). Filled, so no stroke.
+  github: '<path fill="currentColor" stroke="none" d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/>',
 };
 
 function icon(name, cls = 'ic') {
@@ -564,7 +569,18 @@ function buildSetup() {
   const el = h('main', { class: 'setup' },
     h('div', { class: 'setup-inner' },
       h('header', { class: 'setup-head' }, h('img', { src: 'icons/icon-192.png', alt: '', class: 'logo' }),
-        h('h1', { tabindex: '-1', 'data-screen-title': true }, 'Scorekeeper')),
+        // The soft hyphen lets the title break as "Score-keeper" only if it
+        // can't fit on one line (very large text on a narrow screen).
+        h('h1', { tabindex: '-1', 'data-screen-title': true }, 'Score\u00ADkeeper'),
+        h('div', { class: 'head-links' },
+          h('a', {
+            class: 'icon-only', href: SOURCE_URL, target: '_blank', rel: 'noopener',
+            title: 'Scorekeeper on GitHub', 'aria-label': 'Scorekeeper on GitHub (opens in a new tab)',
+          }, icon('github')),
+          h('button', {
+            class: 'icon-only', title: 'QR code for this app', 'aria-label': 'QR code for this app',
+            'aria-haspopup': 'dialog', onclick: openAppQR,
+          }, icon('qr')))),
       h('section', null,
         h('h2', null, 'Players'),
         list,
@@ -592,6 +608,23 @@ function buildSetup() {
   updateF2F();
   updateTargetError();
   return el;
+}
+
+// A QR code for the published app, so someone else can open it on their phone.
+function openAppQR() {
+  const m = sheet('Open Scorekeeper on another phone');
+  const canvas = h('canvas', { class: 'qr', role: 'img', 'aria-label': `QR code for ${APP_URL}` });
+  try { drawQR(canvas, APP_URL, Math.min(300, window.innerWidth - 64)); } catch { /* shown as text below */ }
+  m.content.append(
+    h('p', { class: 'step' }, 'Scan this with a phone’s camera to open Scorekeeper.'),
+    h('div', { class: 'qr-wrap' }, canvas),
+    h('p', { class: 'center app-url' }, APP_URL),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn', onclick: async () => toast(await copyText(APP_URL) ? 'Link copied' : 'Couldn’t copy') },
+        icon('copy'), 'Copy link'),
+      canShare() ? h('button', { class: 'btn', onclick: async () => {
+        try { await navigator.share({ title: 'Scorekeeper', url: APP_URL }); } catch (e) { if (e && e.name !== 'AbortError') toast('Couldn’t share'); }
+      } }, icon('share'), 'Share') : null));
 }
 
 function pickColor(current, onPick) {

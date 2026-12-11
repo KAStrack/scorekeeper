@@ -1,7 +1,7 @@
 // Offline support. Network first (so updates show up straight away when
 // online), falling back to the cached copy when offline or slow.
 // Bump VERSION on each release so old caches are cleared.
-const VERSION = '0.3.1';
+const VERSION = '0.3.2';
 const CACHE = `scorekeeper-${VERSION}`;
 const ASSETS = [
   './',

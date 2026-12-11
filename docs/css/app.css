@@ -96,8 +96,23 @@ button:disabled { cursor: default; opacity: .4; }
 .setup-inner, .join-inner, .final-inner {
   max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
 }
-.setup-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; }
-.setup-head h1 { margin: 0; font-size: 1.7rem; }
+/* Logo, title and links on one row. When the title won't fit beside them
+   (narrow screens, large text), the logo and links stay on the top row and
+   the title gets a row of its own. Measured in em, so it follows text size. */
+.setup-inner { container: setup / inline-size; }
+.setup-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "logo title links";
+  align-items: center; gap: 4px 12px; margin: 4px 0 6px;
+}
+.setup-head .logo { grid-area: logo; }
+.setup-head h1 { grid-area: title; margin: 0; font-size: 1.7rem; overflow-wrap: break-word; hyphens: manual; }
+.head-links { grid-area: links; display: flex; gap: 4px; margin-right: -8px; }
+@container setup (max-width: 21em) {
+  .setup-head { grid-template-areas: "logo . links" "title title title"; }
+}
+.head-links .ic { width: 26px; height: 26px; }
+a.icon-only { text-decoration: none; }
+.app-url { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 .logo { width: 44px; height: 44px; border-radius: 10px; }
 .setup h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 8px 0 8px; }
 .setup section { display: flex; flex-direction: column; gap: 8px; }
@@ -338,7 +353,7 @@ button:disabled { cursor: default; opacity: .4; }
 .muted { color: var(--muted); }
 .fine { color: var(--muted); font-size: .82rem; line-height: 1.4; margin: 4px 0 0; }
 .error { color: #ff9a9e; background: rgba(229,72,77,.12); border-radius: 10px; padding: 12px; margin: 0; line-height: 1.4; }
-.row { display: flex; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
 .scan-box { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 1; max-height: 55vh; }
 .scan-video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .code-input {
